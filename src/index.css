@@ -1,0 +1,119 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* bedridden brand colors */
+    --medical-blue: 210 71% 41%;        /* #1F6FB2 */
+    --teal-green: 173 59% 45%;          /* #2FB7A1 */
+    --soft-orange: 27 88% 67%;          /* #F4A261 */
+    --charcoal: 0 0% 18%;              /* #2D2D2D */
+    --section-bg: 210 33% 97%;         /* #F6F8FA */
+
+    /* Shadcn tokens mapped to brand */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 18%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 18%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 18%;
+
+    --primary: 210 71% 41%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 173 59% 45%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 210 33% 97%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 27 88% 67%;
+    --accent-foreground: 0 0% 18%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 210 71% 41%;
+
+    --radius: 0.75rem;
+
+    /* Gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(210 71% 41% / 0.92), hsl(173 59% 45% / 0.88));
+    --gradient-cta: linear-gradient(135deg, hsl(210 71% 41%), hsl(173 59% 45%));
+    --gradient-warm: linear-gradient(135deg, hsl(27 88% 67% / 0.15), hsl(173 59% 45% / 0.1));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(210 33% 97%));
+
+    /* Shadows */
+    --shadow-card: 0 4px 24px -4px hsl(210 71% 41% / 0.12);
+    --shadow-cta: 0 8px 32px -4px hsl(210 71% 41% / 0.35);
+    --shadow-orange: 0 8px 24px -4px hsl(27 88% 67% / 0.35);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 210 71% 41%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 210 71% 41%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-poppins;
+    font-family: 'Poppins', sans-serif;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+  }
+}
+
+@layer utilities {
+  .gradient-hero { background: var(--gradient-hero); }
+  .gradient-cta { background: var(--gradient-cta); }
+  .gradient-warm { background: var(--gradient-warm); }
+  .gradient-card { background: var(--gradient-card); }
+  .shadow-card { box-shadow: var(--shadow-card); }
+  .shadow-cta { box-shadow: var(--shadow-cta); }
+  .shadow-orange { box-shadow: var(--shadow-orange); }
+  
+  .text-medical-blue { color: hsl(var(--medical-blue)); }
+  .text-teal { color: hsl(var(--teal-green)); }
+  .text-orange-accent { color: hsl(var(--soft-orange)); }
+  .bg-section { background-color: hsl(var(--section-bg)); }
+  .bg-medical-blue { background-color: hsl(var(--medical-blue)); }
+  .bg-teal { background-color: hsl(var(--teal-green)); }
+  .bg-orange-accent { background-color: hsl(var(--soft-orange)); }
+  .border-medical-blue { border-color: hsl(var(--medical-blue)); }
+  .border-teal { border-color: hsl(var(--teal-green)); }
+
+  .section-padding { @apply py-16 px-4 md:px-8 lg:px-16; }
+}
+
+/* Smooth scroll */
+html { scroll-behavior: smooth; }
+
+/* Custom animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 hsl(210 71% 41% / 0.4); }
+  70% { transform: scale(1); box-shadow: 0 0 0 15px hsl(210 71% 41% / 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 hsl(210 71% 41% / 0); }
+}
+.animate-float { animation: float 4s ease-in-out infinite; }
+.animate-pulse-ring { animation: pulse-ring 2s infinite; }
