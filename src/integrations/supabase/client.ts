@@ -8,9 +8,31 @@ const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
+// User client - uses default localStorage key
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
     storage: localStorage,
+    persistSession: true,
+    autoRefreshToken: true,
+  }
+});
+
+// Admin client - uses separate localStorage key to avoid session collision
+const adminStorage = {
+  getItem: (key: string) => {
+    return localStorage.getItem(`admin-${key}`);
+  },
+  setItem: (key: string, value: string) => {
+    localStorage.setItem(`admin-${key}`, value);
+  },
+  removeItem: (key: string) => {
+    localStorage.removeItem(`admin-${key}`);
+  },
+};
+
+export const adminSupabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: {
+    storage: adminStorage,
     persistSession: true,
     autoRefreshToken: true,
   }

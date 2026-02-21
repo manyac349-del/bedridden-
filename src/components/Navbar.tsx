@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { Menu, X, User, LogOut } from "lucide-react";
+import { Menu, X, User, LogOut, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 const navLinks = [
@@ -19,11 +19,15 @@ const Navbar = () => {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
-  const { user, loading } = useAuth();
+  const { user, loading, isUserAuthenticated, isAdminAuthenticated, signOut, adminSignOut } = useAuth();
 
-  const handleSignOut = async () => {
-    const { supabase } = await import("@/integrations/supabase/client");
-    await supabase.auth.signOut();
+  const handleUserSignOut = async () => {
+    await signOut();
+    window.location.href = "/";
+  };
+
+  const handleAdminSignOut = async () => {
+    await adminSignOut();
     window.location.href = "/";
   };
 
@@ -56,9 +60,41 @@ const Navbar = () => {
             </div>
           )}
 
-          {/* CTA */}
+          {/* CTA - Shows different options based on auth state */}
           <div className="hidden md:flex items-center gap-3">
-            {!loading && user ? (
+            {/* Admin is logged in - show admin options */}
+            {isAdminAuthenticated ? (
+              <div className="relative">
+                <button
+                  onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+                  className="w-9 h-9 rounded-full bg-charcoal flex items-center justify-center text-white hover:bg-charcoal/90 transition-colors"
+                >
+                  <Shield size={18} />
+                </button>
+                {profileMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-40 bg-background border border-border rounded-lg shadow-lg py-1">
+                    <div className="px-4 py-2 border-b border-border">
+                      <p className="text-sm font-medium truncate">Admin</p>
+                      <p className="text-xs text-muted-foreground truncate">Admin Panel</p>
+                    </div>
+                    <Link
+                      to="/admin"
+                      className="w-full px-4 py-2 text-left text-sm text-medical-blue hover:bg-muted flex items-center gap-2"
+                    >
+                      Dashboard
+                    </Link>
+                    <button
+                      onClick={handleAdminSignOut}
+                      className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-muted flex items-center gap-2"
+                    >
+                      <LogOut size={14} />
+                      Admin Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : !loading && user ? (
+              /* Regular user is logged in - show user options */
               <div className="relative">
                 <button
                   onClick={() => setProfileMenuOpen(!profileMenuOpen)}
@@ -72,7 +108,7 @@ const Navbar = () => {
                       <p className="text-sm font-medium truncate">{user.email}</p>
                     </div>
                     <button
-                      onClick={handleSignOut}
+                      onClick={handleUserSignOut}
                       className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-muted flex items-center gap-2"
                     >
                       <LogOut size={14} />
@@ -81,14 +117,15 @@ const Navbar = () => {
                   </div>
                 )}
               </div>
-            ) : (
+            ) : !loading && !isAdmin ? (
+              /* Not logged in - show login button */
               <Link
                 to="/auth"
                 className="px-4 py-2 rounded-lg bg-medical-blue text-white text-sm font-semibold hover:bg-medical-blue/90 transition-colors shadow-cta"
               >
                 Login / Sign In
               </Link>
-            )}
+            ) : null}
           </div>
 
           {/* Mobile toggle */}
@@ -114,14 +151,23 @@ const Navbar = () => {
               {link.label}
             </a>
           ))}
-          {!loading && user ? (
+          
+          {/* Show auth options in mobile menu */}
+          {isAdminAuthenticated ? (
             <button
-              onClick={handleSignOut}
+              onClick={handleAdminSignOut}
+              className="mt-2 w-full text-center px-4 py-2 rounded-lg bg-charcoal text-white text-sm font-semibold"
+            >
+              Admin Logout
+            </button>
+          ) : !loading && user ? (
+            <button
+              onClick={handleUserSignOut}
               className="mt-2 w-full text-center px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold"
             >
               Sign Out
             </button>
-          ) : (
+          ) : !loading && !isAdmin && (
             <Link
               to="/auth"
               className="mt-2 w-full text-center px-4 py-2 rounded-lg bg-medical-blue text-white text-sm font-semibold"

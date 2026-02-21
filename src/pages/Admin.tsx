@@ -5,7 +5,7 @@ import {
   Home, LogOut, Menu, Video,
   Heart, Phone, Pencil, Shield, Eye, EyeOff, AlertCircle,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { adminSupabase } from "@/integrations/supabase/client";
 
 // ────────────────────────────────────────────────────────────
 // Admin Login Gate
@@ -22,7 +22,8 @@ const AdminLogin = ({ onLogin }: { onLogin: () => void }) => {
     setLoading(true);
     setError("");
 
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    // Use adminSupabase for admin authentication - separate from user auth
+    const { data, error: signInError } = await adminSupabase.auth.signInWithPassword({ email, password });
 
     if (signInError || !data.user) {
       setError("Invalid email or password.");
@@ -31,7 +32,7 @@ const AdminLogin = ({ onLogin }: { onLogin: () => void }) => {
     }
 
     // Verify admin role
-    const { data: roleData } = await supabase
+    const { data: roleData } = await adminSupabase
       .from("user_roles")
       .select("role")
       .eq("user_id", data.user.id)
@@ -39,7 +40,7 @@ const AdminLogin = ({ onLogin }: { onLogin: () => void }) => {
       .maybeSingle();
 
     if (!roleData) {
-      await supabase.auth.signOut();
+      await adminSupabase.auth.signOut();
       setError("Access denied. You do not have admin privileges.");
       setLoading(false);
       return;
@@ -156,12 +157,12 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
   const fetchAll = async () => {
     setLoading(true);
     const [profilesRes, volunteersRes, registrationsRes, subscriptionsRes, matchesRes, videosRes] = await Promise.all([
-      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
-      supabase.from("volunteers").select("*").order("created_at", { ascending: false }),
-      supabase.from("patient_registrations").select("*").order("created_at", { ascending: false }),
-      supabase.from("subscriptions").select("*").order("created_at", { ascending: false }),
-      supabase.from("matches").select("*, patient_registrations(patient_name, language, call_timing), volunteers(name)").order("created_at", { ascending: false }),
-      supabase.from("videos").select("*").order("sort_order", { ascending: true }),
+      adminSupabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      adminSupabase.from("volunteers").select("*").order("created_at", { ascending: false }),
+      adminSupabase.from("patient_registrations").select("*").order("created_at", { ascending: false }),
+      adminSupabase.from("subscriptions").select("*").order("created_at", { ascending: false }),
+      adminSupabase.from("matches").select("*, patient_registrations(patient_name, language, call_timing), volunteers(name)").order("created_at", { ascending: false }),
+      adminSupabase.from("videos").select("*").order("sort_order", { ascending: true }),
     ]);
     if (profilesRes.data) setProfiles(profilesRes.data);
     if (volunteersRes.data) setVolunteers(volunteersRes.data);
@@ -173,12 +174,13 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    // Use adminSupabase for admin logout - doesn't affect user session
+    await adminSupabase.auth.signOut();
     onLogout();
   };
 
   const saveVideo = async (id: string) => {
-    await supabase.from("videos").update({ url: editUrl }).eq("id", id);
+    await adminSupabase.from("videos").update({ url: editUrl }).eq("id", id);
     setVideos(prev => prev.map(v => v.id === id ? { ...v, url: editUrl } : v));
     setEditingVideoId(null);
   };
@@ -464,33 +466,7 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
 // Admin Page — Gate wrapper
 // ────────────────────────────────────────────────────────────
 const Admin = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    // Check if already logged in with admin role
-    const checkAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { setIsAuthenticated(false); return; }
-
-      const { data: roleData } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", session.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-
-      setIsAuthenticated(!!roleData);
-    };
-    checkAuth();
-  }, []);
-
-  if (isAuthenticated === null) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-section">
-        <div className="w-8 h-8 border-2 border-medical-blue border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
 
   if (!isAuthenticated) {
     return <AdminLogin onLogin={() => setIsAuthenticated(true)} />;
